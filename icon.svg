@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="50%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#2563eb" />
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#a5b4fc" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="12" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- App Rounded Background -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+
+  <!-- Document Silhouette -->
+  <rect x="116" y="100" width="280" height="312" rx="24" fill="#ffffff" fill-opacity="0.12" stroke="#ffffff" stroke-opacity="0.25" stroke-width="4" />
+  
+  <!-- Subtle Document Header lines -->
+  <rect x="156" y="150" width="140" height="12" rx="6" fill="#ffffff" fill-opacity="0.3" />
+  <rect x="156" y="180" width="200" height="8" rx="4" fill="#ffffff" fill-opacity="0.2" />
+
+  <!-- Dynamic Sound Wave Bars in Center (representing reading aloud) -->
+  <g transform="translate(136, 210)" fill="url(#waveGrad)" filter="url(#glow)">
+    <!-- 7 bars of varying heights -->
+    <rect x="10" y="55" width="16" height="50" rx="8" />
+    <rect x="44" y="30" width="16" height="100" rx="8" />
+    <rect x="78" y="10" width="16" height="140" rx="8" />
+    <rect x="112" y="0" width="16" height="160" rx="8" />
+    <rect x="146" y="20" width="16" height="120" rx="8" />
+    <rect x="180" y="45" width="16" height="70" rx="8" />
+    <rect x="214" y="60" width="16" height="40" rx="8" />
+  </g>
+
+  <!-- Floating Audio Speaker / Headphone icon in bottom-right -->
+  <circle cx="370" cy="370" r="48" fill="#10b981" />
+  <path d="M360 354v32l16-16-16-16z" fill="#ffffff" />
+  <path d="M382 358c4 4 6 10 6 12s-2 8-6 12" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" />
+</svg>

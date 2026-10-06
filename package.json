@@ -1,0 +1,14 @@
+{
+  "name": "any-reader",
+  "version": "1.0.0",
+  "description": "Any Reader - Seamless document, PDF, Word, screenshot and text reader for PC, iPhone, and Android",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}
