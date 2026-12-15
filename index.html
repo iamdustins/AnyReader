@@ -77,13 +77,14 @@
     <!-- Hero Header -->
     <header class="hero">
       <h1>Read Anything Out Loud</h1>
-      <p>Drop a PDF, Word doc, screenshot, or text message. Smart-cleaned to read smoothly without hanging on page breaks or awkward pauses.</p>
+      <p>Drop a PDF, Word doc, screenshot, text message, or 1+ hour audio recording. Smart-cleaned to read smoothly and transcribe multiple speakers.</p>
     </header>
 
     <!-- Upload & Input Dropzone -->
     <section class="input-section" id="dropzone">
       <!-- Hidden file inputs -->
-      <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md,.rtf,image/*" style="display: none;">
+      <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md,.rtf,image/*,audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.webm" style="display: none;">
+      <input type="file" id="audioInput" accept="audio/*,video/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.webm,.mp4,.mov" style="display: none;">
       <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display: none;">
 
       <div class="drop-prompt">
@@ -124,6 +125,16 @@
             <polyline points="21 15 16 10 5 21"></polyline>
           </svg>
           <span>Screenshot / Image</span>
+        </button>
+
+        <button class="upload-card-btn" id="audioBtn" type="button">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+          <span>Audio / Voice Memo</span>
         </button>
 
         <button class="upload-card-btn" id="pasteClipboardBtn" type="button">
@@ -184,6 +195,19 @@
         </div>
 
         <div class="reader-tools">
+          <button class="icon-btn" id="copyTextBtn" title="Copy text / transcript" aria-label="Copy">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+          <button class="icon-btn" id="downloadTextBtn" title="Download as .txt" aria-label="Download">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </button>
           <button class="icon-btn" id="decreaseFontBtn" title="Smaller font">A-</button>
           <button class="icon-btn" id="increaseFontBtn" title="Larger font">A+</button>
           <button class="btn btn-secondary btn-sm" id="newDocBtn">
@@ -309,6 +333,40 @@
             <span class="slider"></span>
           </label>
         </div>
+      </div>
+
+      <hr class="settings-divider">
+
+      <div class="setting-group">
+        <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 10px; color: var(--text-primary);">
+          Audio Transcription (1+ Hour &amp; Speakers)
+        </div>
+        <label class="setting-label" for="sttProviderSelect">Transcription Service</label>
+        <select class="setting-select" id="sttProviderSelect">
+          <option value="assemblyai">AssemblyAI (Recommended for 1+ hour audio)</option>
+          <option value="deepgram">Deepgram (Nova-2)</option>
+        </select>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label" for="sttApiKeyInput">API Key (Stored only on this device)</label>
+        <input type="password" class="setting-input" id="sttApiKeyInput" placeholder="Paste your AssemblyAI or Deepgram API key...">
+        <div class="setting-hint">
+          Required for audio files. Get free starter credits at
+          <a href="https://www.assemblyai.com/" target="_blank" rel="noopener">assemblyai.com</a> or
+          <a href="https://deepgram.com/" target="_blank" rel="noopener">deepgram.com</a>.
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label" for="sttSpeakersSelect">Expected Speakers (AssemblyAI)</label>
+        <select class="setting-select" id="sttSpeakersSelect">
+          <option value="auto">Auto-detect speakers</option>
+          <option value="2">2 speakers</option>
+          <option value="3">3 speakers</option>
+          <option value="4">4 speakers</option>
+          <option value="5">5+ speakers</option>
+        </select>
       </div>
 
       <button class="btn btn-primary" id="saveSettingsBtn" style="width: 100%; margin-top: 10px;">Done</button>

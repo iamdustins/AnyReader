@@ -3,18 +3,21 @@
  * Extracts plain text from PDFs, Word docs (.docx), images/screenshots (OCR), and text files.
  */
 
+import { AudioTranscriber } from './audio-transcriber.js';
+
 export class DocumentParser {
   constructor() {
     this.pdfjsLib = window.pdfjsLib || null;
     this.mammoth = window.mammoth || null;
     this.Tesseract = window.Tesseract || null;
+    this.audioTranscriber = new AudioTranscriber();
   }
 
   /**
    * Determine file type and parse accordingly
    * @param {File} file
    * @param {(status: string, percent?: number) => void} onProgress
-   * @returns {Promise<{ text: string, title: string, type: string }>}
+   * @returns {Promise<{ text: string, title: string, type: string, utterances?: Array }>}
    */
   async parseFile(file, onProgress = () => {}) {
     const filename = file.name.toLowerCase();
@@ -28,6 +31,12 @@ export class DocumentParser {
       return this.parseDocx(file, onProgress);
     } else if (mime.startsWith('image/') || /\.(png|jpe?g|webp|bmp|gif)$/.test(filename)) {
       return this.parseImage(file, onProgress);
+    } else if (
+      mime.startsWith('audio/') ||
+      mime.startsWith('video/') ||
+      /\.(mp3|m4a|wav|ogg|aac|flac|webm|mp4|mov)$/.test(filename)
+    ) {
+      return this.audioTranscriber.transcribe(file, onProgress);
     } else {
       // Default to plain text parser (.txt, .md, .rtf, .csv, code, etc.)
       return this.parsePlainText(file, onProgress);

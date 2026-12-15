@@ -651,6 +651,8 @@ body {
   padding: 24px;
   width: 100%;
   max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
   box-shadow: var(--shadow-main);
   animation: slideUp 0.2s ease-out;
 }
@@ -766,6 +768,88 @@ input:checked + .slider:before {
 
 .toast.show {
   transform: translateX(-50%) translateY(0);
+}
+
+/* Settings extras */
+.settings-divider {
+  border: none;
+  border-top: 1px solid var(--border-color);
+  margin: 18px 0;
+}
+
+.setting-input {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.setting-input:focus {
+  outline: none;
+  border-color: var(--accent-color);
+}
+
+.setting-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+.setting-hint a {
+  color: var(--accent-color);
+  text-decoration: underline;
+}
+
+/* Speaker Diarization Transcript View */
+.speaker-turn {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--accent-color);
+}
+
+.speaker-turn.speaker-color-1 { border-left-color: #818cf8; }
+.speaker-turn.speaker-color-2 { border-left-color: #10b981; }
+.speaker-turn.speaker-color-3 { border-left-color: #f59e0b; }
+.speaker-turn.speaker-color-4 { border-left-color: #ec4899; }
+.speaker-turn.speaker-color-5 { border-left-color: #06b6d4; }
+.speaker-turn.speaker-color-6 { border-left-color: #a855f7; }
+
+.speaker-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-family: var(--font-sans);
+}
+
+.speaker-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--accent-color);
+  letter-spacing: 0.02em;
+}
+
+.speaker-color-1 .speaker-badge { background: #4f46e5; }
+.speaker-color-2 .speaker-badge { background: #059669; }
+.speaker-color-3 .speaker-badge { background: #d97706; }
+.speaker-color-4 .speaker-badge { background: #db2777; }
+.speaker-color-5 .speaker-badge { background: #0891b2; }
+.speaker-color-6 .speaker-badge { background: #7c3aed; }
+
+.speaker-timestamp {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Responsive adjustments */

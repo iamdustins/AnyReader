@@ -28,14 +28,17 @@ class AnyReaderApp {
     this.initElements();
     this.bindEvents();
     this.initVoices();
+    this.initAudioSettings();
   }
 
   initElements() {
     // Dropzone & Inputs
     this.dropzone = document.getElementById('dropzone');
     this.fileInput = document.getElementById('fileInput');
+    this.audioInput = document.getElementById('audioInput');
     this.cameraInput = document.getElementById('cameraInput');
     this.uploadFileBtn = document.getElementById('uploadFileBtn');
+    this.audioBtn = document.getElementById('audioBtn');
     this.cameraBtn = document.getElementById('cameraBtn');
     this.screenshotBtn = document.getElementById('screenshotBtn');
     this.pasteClipboardBtn = document.getElementById('pasteClipboardBtn');
@@ -58,6 +61,9 @@ class AnyReaderApp {
     this.displayDocTitle = document.getElementById('displayDocTitle');
     this.wordCountBadge = document.getElementById('wordCountBadge');
     this.readingTimeBadge = document.getElementById('readingTimeBadge');
+    this.cleanedStatusBadge = document.getElementById('cleanedStatusBadge');
+    this.copyTextBtn = document.getElementById('copyTextBtn');
+    this.downloadTextBtn = document.getElementById('downloadTextBtn');
     this.newDocBtn = document.getElementById('newDocBtn');
     this.decreaseFontBtn = document.getElementById('decreaseFontBtn');
     this.increaseFontBtn = document.getElementById('increaseFontBtn');
@@ -90,6 +96,9 @@ class AnyReaderApp {
     this.speedValueLabel = document.getElementById('speedValueLabel');
     this.smartCleanToggle = document.getElementById('smartCleanToggle');
     this.autoScrollToggle = document.getElementById('autoScrollToggle');
+    this.sttProviderSelect = document.getElementById('sttProviderSelect');
+    this.sttApiKeyInput = document.getElementById('sttApiKeyInput');
+    this.sttSpeakersSelect = document.getElementById('sttSpeakersSelect');
 
     // Toast
     this.toast = document.getElementById('toast');
@@ -129,8 +138,24 @@ class AnyReaderApp {
       this.autoScroll = e.target.checked;
     });
 
+    // Audio Transcription Settings
+    const saveStt = () => {
+      this.parser.audioTranscriber.saveSettings({
+        provider: this.sttProviderSelect.value,
+        apiKey: this.sttApiKeyInput.value,
+        speakersExpected: this.sttSpeakersSelect.value
+      });
+    };
+    this.sttProviderSelect.addEventListener('change', saveStt);
+    this.sttApiKeyInput.addEventListener('input', saveStt);
+    this.sttSpeakersSelect.addEventListener('change', saveStt);
+
     // File buttons
-    this.uploadFileBtn.addEventListener('click', () => this.fileInput.click());
+    this.uploadFileBtn.addEventListener('click', () => {
+      this.fileInput.accept = '.pdf,.docx,.txt,.md,.rtf,image/*,audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.webm';
+      this.fileInput.click();
+    });
+    this.audioBtn.addEventListener('click', () => this.audioInput.click());
     this.screenshotBtn.addEventListener('click', () => {
       this.fileInput.accept = 'image/*';
       this.fileInput.click();
@@ -141,6 +166,13 @@ class AnyReaderApp {
       if (e.target.files && e.target.files[0]) {
         this.handleFileUpload(e.target.files[0]);
         this.fileInput.value = '';
+      }
+    });
+
+    this.audioInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        this.handleFileUpload(e.target.files[0]);
+        this.audioInput.value = '';
       }
     });
 
@@ -239,6 +271,8 @@ class AnyReaderApp {
     this.loadArticleSampleBtn.addEventListener('click', () => this.loadSampleArticle());
 
     // Reader UI buttons
+    this.copyTextBtn.addEventListener('click', () => this.copyCurrentText());
+    this.downloadTextBtn.addEventListener('click', () => this.downloadCurrentText());
     this.newDocBtn.addEventListener('click', () => this.resetToDropzone());
     this.brandReset.addEventListener('click', (e) => {
       e.preventDefault();
@@ -338,6 +372,13 @@ class AnyReaderApp {
     }
   }
 
+  initAudioSettings() {
+    const stt = this.parser.audioTranscriber.getSettings();
+    this.sttProviderSelect.value = stt.provider;
+    this.sttApiKeyInput.value = stt.apiKey;
+    this.sttSpeakersSelect.value = stt.speakersExpected;
+  }
+
   async handleFileUpload(file) {
     this.showProgress(true, `Reading "${file.name}"...`, 10);
 
@@ -347,20 +388,136 @@ class AnyReaderApp {
       });
 
       this.showProgress(false);
-      this.processText(result.text, result.title);
-      this.showToast(`Successfully extracted ${result.title}!`);
-      // Auto-start playback
-      this.tts.play();
+
+      if (result.type === 'audio' && Array.isArray(result.utterances) && result.utterances.length > 0) {
+        this.processTranscript(result.utterances, result.title, result.text, result.speakerCount || 1);
+        this.showToast(`Transcribed ${result.speakerCount || 1} speaker(s)! Tap Play to listen.`);
+      } else {
+        this.processText(result.text, result.title);
+        this.showToast(`Successfully extracted ${result.title}!`);
+        // Auto-start playback for documents/images
+        this.tts.play();
+      }
     } catch (err) {
       console.error(err);
       this.showProgress(false);
-      this.showToast(`Error: ${err.message || 'Failed to read file'}`);
+      if (err.isMissingKey) {
+        this.openSettings();
+        setTimeout(() => this.sttApiKeyInput.focus(), 150);
+        this.showToast('Add your AssemblyAI or Deepgram API key in Settings to transcribe audio');
+      } else {
+        this.showToast(`Error: ${err.message || 'Failed to read file'}`);
+      }
     }
+  }
+
+  processTranscript(utterances, title = 'Audio Transcript', rawText = '', speakerCount = 1) {
+    this.rawText = rawText;
+    this.displayDocTitle.textContent = title;
+    this.cleanedStatusBadge.textContent = `✓ ${speakerCount} Speaker${speakerCount === 1 ? '' : 's'} Detected`;
+
+    this.sentences = [];
+    this.readerContent.innerHTML = '';
+    const fragment = document.createDocumentFragment();
+    let sentenceIndex = 0;
+
+    utterances.forEach((u) => {
+      const turnDiv = document.createElement('div');
+      const colorIdx = ((u.speakerNum - 1) % 6) + 1;
+      turnDiv.className = `speaker-turn speaker-color-${colorIdx}`;
+
+      const headerDiv = document.createElement('div');
+      headerDiv.className = 'speaker-header';
+
+      const badge = document.createElement('span');
+      badge.className = 'speaker-badge';
+      badge.textContent = u.speaker;
+
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'speaker-timestamp';
+      timeSpan.textContent = u.timestamp;
+
+      headerDiv.appendChild(badge);
+      headerDiv.appendChild(timeSpan);
+      turnDiv.appendChild(headerDiv);
+
+      const bodyDiv = document.createElement('div');
+      const turnSentences = this.normalizer.splitIntoSentences(u.text);
+
+      turnSentences.forEach((s, idxInTurn) => {
+        const currentIdx = sentenceIndex++;
+        const spokenText = idxInTurn === 0 ? `${u.speaker}: ${s.text}` : s.text;
+        this.sentences.push({ id: currentIdx, text: spokenText });
+
+        const span = document.createElement('span');
+        span.className = 'sentence-span';
+        span.dataset.index = currentIdx;
+        span.textContent = s.text + ' ';
+        span.addEventListener('click', () => {
+          this.tts.jumpTo(currentIdx);
+          this.tts.play();
+        });
+        bodyDiv.appendChild(span);
+      });
+
+      turnDiv.appendChild(bodyDiv);
+      fragment.appendChild(turnDiv);
+    });
+
+    if (this.sentences.length === 0) {
+      this.showToast('No speech detected in audio.');
+      return;
+    }
+
+    const wordCount = rawText.split(/\s+/).filter(Boolean).length;
+    const minutes = Math.max(1, Math.round(wordCount / (150 * this.tts.rate)));
+    this.wordCountBadge.textContent = `${wordCount.toLocaleString()} words`;
+    this.readingTimeBadge.textContent = `~ ${minutes} min listen`;
+
+    this.readerContent.appendChild(fragment);
+    this.tts.loadSentences(this.sentences);
+
+    this.scrubber.max = Math.max(0, this.sentences.length - 1);
+    this.scrubber.value = 0;
+    this.currentSentenceNum.textContent = '1';
+    this.totalSentenceNum.textContent = this.sentences.length;
+
+    this.dropzone.style.display = 'none';
+    this.readerSection.classList.add('active');
+    this.audioPlayerBar.style.display = 'block';
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async copyCurrentText() {
+    if (!this.rawText) return;
+    try {
+      await navigator.clipboard.writeText(this.rawText);
+      this.showToast('Copied to clipboard!');
+    } catch {
+      this.showToast('Could not copy automatically.');
+    }
+  }
+
+  downloadCurrentText() {
+    if (!this.rawText) return;
+    const filename = (this.displayDocTitle.textContent || 'transcript').replace(/[^a-z0-9_-]+/gi, '_') + '.txt';
+    const blob = new Blob([this.rawText], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    this.showToast(`Downloaded ${filename}`);
   }
 
   processText(text, title = 'Document') {
     this.rawText = text;
     this.displayDocTitle.textContent = title;
+    this.cleanedStatusBadge.textContent = '✓ Smart Cleaned';
 
     // Run Smart Normalizer
     const cleanedText = this.normalizer.cleanText(text);
